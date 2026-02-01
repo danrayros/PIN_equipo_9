@@ -320,3 +320,46 @@ dani@dansrv01:~/PIN_equipo_9$ npm run lint
 
 > ecommerce-devops-aws@1.1.0 lint
 > eslint *.js
+
+3. Snyk
+
+Configurar snyk según guía adjuntada
+
+npm run snyk-test va a fallar porque hay que autenticarla
+
+npx snyk auth va a generar un link a la web, darle  permisos a la API y volver a ejecutar
+
+npm run snyk-test
+
+
+4. Probar el docker
+
+Luego del build, ejecutar los siguientes pasos
+1. Ejecutar el contenedor de la API
+Para poner en marcha tu servidor de e-commerce y mapear los puertos necesarios (el puerto 3000 de tu máquina al 3000 del contenedor), ejecuta:
+docker run -d -p 3000:3000 --name proyecto1-container proyecto1-ecommerce:0.1.0
+``` [1, 3]
+
+### 2. Verificar el estado del "Healthcheck"
+Una de las mejores prácticas de DevOps es el monitoreo de salud [4]. Puedes verificar si el contenedor está corriendo y si el proceso interno está "sano" con el siguiente comando:
+
+```bash
+docker ps
+``` [1, 3]
+**Qué observar:** En la columna `STATUS` debe aparecer **`Up (healthy)`**. Esto confirma que el endpoint de salud que programamos está respondiendo correctamente dentro del contenedor [3].
+
+### 3. Comandos `curl` para probar los Endpoints
+Bajo la arquitectura **Cliente-Servidor**, usaremos `curl` para realizar peticiones desde tu terminal (cliente) hacia el contenedor (servidor) [5, 6]:
+
+*   **Probar el Healthcheck (obligatorio para el pipeline):**
+    ```bash
+    curl http://localhost:3000/healthz
+    ``` [7, 8]
+    *Respuesta esperada:* `{"status":"healthy", ...}`.
+
+*   **Probar el listado de productos:**
+    ```bash
+    curl http://localhost:3000/api/productos
+    ```
+    *Respuesta esperada:* El JSON con la lista de productos de tu e-commerce.
+
